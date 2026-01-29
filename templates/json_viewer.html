@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON Viewer</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/json_viewer.css') }}">
+    <style>
+        /* Page-specific overrides for standalone view */
+        body {
+            margin: 0;
+            padding: 0;
+            background: #1e1e1e;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .json-viewer-page {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .json-viewer-header {
+            border-radius: 0;
+            flex-shrink: 0;
+        }
+
+        .json-viewer-header h3 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .json-viewer-header .test-id {
+            font-weight: 400;
+            opacity: 0.8;
+            font-size: 14px;
+        }
+
+        .json-viewer-split {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .json-viewer-pane {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .json-viewer-pane:first-child {
+            border-right: 1px solid #3c3c3c;
+        }
+
+        .json-pane-header {
+            background: #252526;
+            padding: 10px 16px;
+            border-bottom: 1px solid #3c3c3c;
+            flex-shrink: 0;
+        }
+
+        .json-pane-header h4 {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 600;
+            color: #cccccc;
+        }
+
+        .json-pane-content {
+            flex: 1;
+            overflow: auto;
+            padding: 16px;
+            font-family: "Consolas", "Monaco", "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #d4d4d4;
+        }
+
+        .json-pane-content::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        .json-pane-content::-webkit-scrollbar-track {
+            background: #1e1e1e;
+        }
+
+        .json-pane-content::-webkit-scrollbar-thumb {
+            background: #424242;
+            border-radius: 5px;
+        }
+
+        .json-pane-content::-webkit-scrollbar-thumb:hover {
+            background: #555555;
+        }
+
+        .json-viewer-loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #858585;
+        }
+
+        .json-viewer-error {
+            color: #f48771;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="json-viewer-page">
+        <div class="json-viewer-header">
+            <h3>
+                Raw JSON Data
+                <span class="test-id" id="header-test-id"></span>
+            </h3>
+        </div>
+        <div class="json-viewer-split">
+            <div class="json-viewer-pane">
+                <div class="json-pane-header">
+                    <h4>Inquiry State</h4>
+                </div>
+                <div class="json-pane-content" id="json-panel-inquiry">
+                    <div class="json-viewer-loading">Loading inquiry data...</div>
+                </div>
+            </div>
+            <div class="json-viewer-pane">
+                <div class="json-pane-header">
+                    <h4>Test Suite</h4>
+                </div>
+                <div class="json-pane-content" id="json-panel-testsuite">
+                    <div class="json-viewer-loading">Loading test suite data...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modular JavaScript imports for tree rendering -->
+    <script src="{{ url_for('static', filename='js/config/treeConfig.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/tree/treeUtils.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/tree/treeContextMenu.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/tree/treeChildren.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/tree/jsonTreeRenderer.js') }}"></script>
+    <script>
+        // Parse URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const testId = urlParams.get('testId');
+        const versionPath = urlParams.get('versionPath');
+        // Support receiving data from report_dashboard via URL params
+        const reportDashboardUrl = urlParams.get('reportDashboardUrl') || 'http://localhost:5002';
+
+        // Update header with test ID
+        document.getElementById('header-test-id').textContent = testId ? `- ${testId}` : '';
+        document.title = testId ? `JSON Viewer - ${testId}` : 'JSON Viewer';
+
+        // Use shared renderer
+        const renderer = new JsonTreeRenderer();
+
+        // Load inquiry data
+        async function loadInquiryData() {
+            const panel = document.getElementById('json-panel-inquiry');
+
+            if (!versionPath || !testId) {
+                panel.innerHTML = '<div class="json-viewer-error">Missing versionPath or testId parameter</div>';
+                return;
+            }
+
+            const possiblePaths = [
+                `${versionPath}/s3Cache/${testId}.json`,
+                `${versionPath}/s3Cache/${testId}/${testId}.json`
+            ];
+
+            for (const filePath of possiblePaths) {
+                try {
+                    const response = await fetch('/api/read-file', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ filePath })
+                    });
+
+                    if (!response.ok) continue;
+
+                    const result = await response.json();
+                    if (result.success && result.content) {
+                        const data = JSON.parse(result.content);
+                        panel.innerHTML = '';
+                        panel.appendChild(renderer.renderTree(data, 'inquiryState'));
+                        return;
+                    }
+                } catch {
+                    // Continue to next path
+                }
+            }
+
+            panel.innerHTML = '<div class="json-viewer-error">Inquiry state file not found</div>';
+        }
+
+        // Load test suite data - fetches from report_dashboard
+        async function loadTestSuiteData() {
+            const panel = document.getElementById('json-panel-testsuite');
+
+            if (!testId) {
+                panel.innerHTML = '<div class="json-viewer-error">Missing testId parameter</div>';
+                return;
+            }
+
+            try {
+                // Fetch test suite data from report_dashboard
+                const response = await fetch(`${reportDashboardUrl}/api/test-suite/${encodeURIComponent(testId)}`);
+                if (!response.ok) {
+                    panel.innerHTML = '<div class="json-viewer-error">Test suite file not found</div>';
+                    return;
+                }
+
+                const result = await response.json();
+                if (result.success && result.data) {
+                    panel.innerHTML = '';
+                    panel.appendChild(renderer.renderTree(result.data, 'testSuite'));
+                } else {
+                    panel.innerHTML = '<div class="json-viewer-error">Test suite file not found</div>';
+                }
+            } catch (error) {
+                panel.innerHTML = `<div class="json-viewer-error">Error loading test suite: ${error.message}</div>`;
+            }
+        }
+
+        // Load both on page load
+        Promise.all([loadInquiryData(), loadTestSuiteData()]);
+    </script>
+</body>
+</html>

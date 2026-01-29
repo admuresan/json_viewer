@@ -1,0 +1,268 @@
+/* S3 Modal Styles */
+
+.s3-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.s3-modal-overlay.visible {
+    display: flex;
+}
+
+.s3-modal {
+    background: #252526;
+    border-radius: 8px;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+    width: 90%;
+    max-width: 520px;
+    border: 1px solid #3c3c3c;
+}
+
+.s3-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #3c3c3c;
+    background: #0078d4;
+    border-radius: 8px 8px 0 0;
+}
+
+.s3-modal-header h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: white;
+}
+
+.s3-modal-close {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 0;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+}
+
+.s3-modal-close:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.s3-modal-body {
+    padding: 20px;
+}
+
+.s3-form-group {
+    margin-bottom: 16px;
+}
+
+.s3-form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: #858585;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.s3-form-group select,
+.s3-form-group input[type="text"] {
+    width: 100%;
+    padding: 10px 12px;
+    background: #1e1e1e;
+    border: 1px solid #3c3c3c;
+    border-radius: 4px;
+    color: #d4d4d4;
+    font-size: 13px;
+    font-family: inherit;
+}
+
+.s3-form-group select:focus,
+.s3-form-group input[type="text"]:focus {
+    outline: none;
+    border-color: #0078d4;
+}
+
+/* Override browser autofill styling */
+.s3-form-group input[type="text"]:-webkit-autofill,
+.s3-form-group input[type="text"]:-webkit-autofill:hover,
+.s3-form-group input[type="text"]:-webkit-autofill:focus,
+.s3-form-group input[type="text"]:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px #1e1e1e inset !important;
+    -webkit-text-fill-color: #d4d4d4 !important;
+    caret-color: #d4d4d4 !important;
+    background-color: #1e1e1e !important;
+    color: #d4d4d4 !important;
+    transition: background-color 5000s ease-in-out 0s, color 5000s ease-in-out 0s;
+}
+
+/* Text selection styling */
+.s3-form-group input[type="text"]::selection {
+    background: #0078d4;
+    color: #ffffff;
+}
+
+.s3-form-group input[type="text"]::-moz-selection {
+    background: #0078d4;
+    color: #ffffff;
+}
+
+/* Ensure text color is always light */
+.s3-form-group input[type="text"] {
+    color: #d4d4d4 !important;
+}
+
+.s3-form-group select {
+    cursor: pointer;
+    appearance: none;
+    background-color: #1e1e1e;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23858585' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+}
+
+.s3-form-group select option {
+    background: #1e1e1e;
+    color: #d4d4d4;
+}
+
+.s3-form-group .input-hint {
+    margin-top: 4px;
+    font-size: 11px;
+    color: #6a6a6a;
+}
+
+.s3-folder-input-group {
+    display: flex;
+    gap: 8px;
+}
+
+.s3-folder-input-group input {
+    flex: 1;
+}
+
+.s3-btn-list {
+    padding: 10px 14px;
+    background: #3c3c3c;
+    border: 1px solid #4a4a4a;
+    border-radius: 4px;
+    color: #cccccc;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.s3-btn-list:hover {
+    background: #4a4a4a;
+    border-color: #5a5a5a;
+}
+
+.s3-btn-list:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.s3-form-group select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.s3-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 16px 20px;
+    border-top: 1px solid #3c3c3c;
+    background: #1e1e1e;
+    border-radius: 0 0 8px 8px;
+}
+
+.s3-btn {
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.s3-btn-cancel {
+    background: #3c3c3c;
+    border: 1px solid #4a4a4a;
+    color: #cccccc;
+}
+
+.s3-btn-cancel:hover {
+    background: #4a4a4a;
+}
+
+.s3-btn-load {
+    background: #0078d4;
+    border: 1px solid #0078d4;
+    color: white;
+}
+
+.s3-btn-load:hover {
+    background: #1a88e0;
+}
+
+.s3-btn-load:disabled {
+    background: #555;
+    border-color: #555;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.s3-error {
+    background: rgba(244, 135, 113, 0.15);
+    border: 1px solid rgba(244, 135, 113, 0.4);
+    color: #f48771;
+    padding: 10px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    margin-bottom: 16px;
+    display: none;
+}
+
+.s3-error.visible {
+    display: block;
+}
+
+.s3-loading {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    color: #858585;
+    font-size: 12px;
+    margin-bottom: 16px;
+}
+
+.s3-loading.visible {
+    display: flex;
+}
+
+.s3-loading-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #3c3c3c;
+    border-top-color: #0078d4;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}

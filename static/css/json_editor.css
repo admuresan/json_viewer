@@ -1,0 +1,259 @@
+/* JSON Editor Styles */
+
+/* Add Entry Button */
+.json-add-entry-btn {
+	background: #2a4a2a;
+	border: 1px dashed #4a7a4a;
+	color: #7cc87c;
+	padding: 4px 12px;
+	border-radius: 4px;
+	cursor: pointer;
+	font-size: 12px;
+	margin: 6px 0 6px 20px;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	transition: all 0.15s ease;
+}
+
+.json-add-entry-btn:hover {
+	background: #3a5a3a;
+	border-color: #6aa86a;
+	color: #9ce89c;
+}
+
+.json-add-entry-btn svg {
+	width: 12px;
+	height: 12px;
+}
+
+/* Edit Box Container */
+.json-edit-box {
+	background: #252526;
+	border: 1px solid #3c9cfc;
+	border-radius: 6px;
+	margin: 8px 0 8px 20px;
+	padding: 12px;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+	position: relative;
+	max-width: 600px;
+}
+
+.json-edit-box-content {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.json-edit-box-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+}
+
+.json-edit-label {
+	color: #9cdcfe;
+	font-size: 12px;
+	min-width: 50px;
+	padding-top: 6px;
+	font-weight: 500;
+}
+
+.json-edit-input {
+	flex: 1;
+	background: #1e1e1e;
+	border: 1px solid #3c3c3c;
+	border-radius: 4px;
+	color: #d4d4d4;
+	font-family: "Consolas", "Monaco", "Courier New", monospace;
+	font-size: 13px;
+	padding: 8px 10px;
+	transition: border-color 0.15s ease;
+}
+
+.json-edit-input:focus {
+	outline: none;
+	border-color: #3c9cfc;
+	box-shadow: 0 0 0 2px rgba(60, 156, 252, 0.2);
+}
+
+.json-edit-input::placeholder {
+	color: #6a6a6a;
+}
+
+input.json-edit-input {
+	height: 36px;
+}
+
+textarea.json-edit-input {
+	min-height: 60px;
+	max-height: 200px;
+	resize: vertical;
+}
+
+/* Edit Box Actions */
+.json-edit-box-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 10px;
+	padding-top: 10px;
+	border-top: 1px solid #3c3c3c;
+}
+
+.json-edit-btn {
+	width: 32px;
+	height: 32px;
+	border: none;
+	border-radius: 4px;
+	cursor: pointer;
+	font-size: 16px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: all 0.15s ease;
+}
+
+.json-edit-save {
+	background: #2e7d32;
+	color: #ffffff;
+}
+
+.json-edit-save:hover {
+	background: #388e3c;
+}
+
+.json-edit-discard {
+	background: #c62828;
+	color: #ffffff;
+}
+
+.json-edit-discard:hover {
+	background: #d32f2f;
+}
+
+/* Error Message */
+.json-edit-error {
+	background: rgba(200, 40, 40, 0.2);
+	border: 1px solid #c62828;
+	border-radius: 4px;
+	color: #f48771;
+	font-size: 12px;
+	padding: 8px 10px;
+	margin-top: 10px;
+}
+
+/* Context Menu Delete Option */
+.context-menu-item.context-menu-delete {
+	color: #f48771;
+}
+
+.context-menu-item.context-menu-delete:hover {
+	background: #4a2828;
+}
+
+.context-menu-separator {
+	height: 1px;
+	background: #3c3c3c;
+	margin: 4px 0;
+}
+
+/* Notification */
+.json-editor-notification {
+	position: fixed;
+	bottom: 20px;
+	right: 20px;
+	padding: 12px 20px;
+	border-radius: 6px;
+	font-size: 13px;
+	font-weight: 500;
+	z-index: 10001;
+	opacity: 0;
+	transform: translateY(10px);
+	transition: all 0.3s ease;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.json-editor-notification.visible {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+.json-editor-notification.success {
+	background: #2e7d32;
+	color: #ffffff;
+}
+
+.json-editor-notification.error {
+	background: #c62828;
+	color: #ffffff;
+}
+
+/* Save Changes Button */
+.save-changes-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.save-changes-btn.has-changes {
+	background: #2e7d32 !important;
+	border-color: #388e3c !important;
+	color: #ffffff !important;
+	animation: pulse-save 2s infinite;
+}
+
+@keyframes pulse-save {
+	0%,
+	100% {
+		box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.4);
+	}
+	50% {
+		box-shadow: 0 0 0 6px rgba(46, 125, 50, 0);
+	}
+}
+
+.save-changes-btn svg {
+	flex-shrink: 0;
+}
+
+/* Unsaved changes indicator in header */
+.header-unsaved-indicator {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	background: #ffc107;
+	border-radius: 50%;
+	margin-left: 8px;
+	animation: blink 1.5s infinite;
+}
+
+@keyframes blink {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0.4;
+	}
+}
+
+/* Delete confirmation in tree */
+.json-tree-line.pending-delete {
+	background: rgba(200, 40, 40, 0.2);
+	border-left: 3px solid #c62828;
+}
+
+/* Highlight newly added items */
+.json-tree-node.newly-added {
+	animation: highlight-new 1s ease;
+}
+
+@keyframes highlight-new {
+	0% {
+		background: rgba(46, 125, 50, 0.3);
+	}
+	100% {
+		background: transparent;
+	}
+}

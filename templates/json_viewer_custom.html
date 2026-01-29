@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom JSON Viewer</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <!-- Modular CSS imports -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/json_viewer.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/input-panel.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/output-panel.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/s3-modal.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/search.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/format-modal.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/json_editor.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/schema-modal.css') }}">
+</head>
+<body>
+    <div class="json-viewer-page">
+        <div class="json-viewer-header">
+            <h3>
+                Custom JSON Viewer
+                <span class="header-info" id="header-info"></span>
+            </h3>
+            <div class="header-actions">
+                <label class="edit-mode-toggle" title="Enable edit mode to add, modify, and delete entries">
+                    <input type="checkbox" id="edit-mode-checkbox">
+                    <span class="edit-mode-label">Edit Mode</span>
+                </label>
+                <button class="search-toggle-btn" id="search-toggle-btn" title="Toggle search">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                    Search
+                </button>
+                <button class="header-btn" id="reload-btn" title="Reload from source">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 2v6h-6"></path>
+                        <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
+                        <path d="M3 22v-6h6"></path>
+                        <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
+                    </svg>
+                    Reload
+                </button>
+                <button class="header-btn" id="clear-btn" title="Clear all">Clear</button>
+                <button class="header-btn primary" id="parse-btn" title="Parse JSON">Parse JSON</button>
+            </div>
+        </div>
+        <div class="json-viewer-content">
+            <div class="input-panel" id="input-panel">
+                <div class="resize-handle" id="resize-handle"></div>
+                <div class="input-panel-header">
+                    <h4>JSON Input</h4>
+                    <button class="collapse-btn" id="collapse-btn" title="Collapse panel">&#9664;</button>
+                </div>
+                <div class="input-section">
+                    <label>Paste JSON</label>
+                    <div class="size-warning" id="size-warning" style="display: none;"></div>
+                    <textarea class="json-textarea" id="json-input" placeholder='Paste your JSON here...&#10;&#10;{&#10;  "key": "value",&#10;  "array": [1, 2, 3]&#10;}'></textarea>
+                </div>
+                <div class="or-divider">or</div>
+                <div class="input-section">
+                    <label>Open File</label>
+                    <div class="file-input-wrapper">
+                        <input type="file" class="file-input" id="file-input" accept=".json,application/json">
+                        <label class="file-input-label" id="file-label" for="file-input">
+                            <span>Drop a JSON file here or click to browse</span>
+                        </label>
+                        <div class="file-name" id="file-name"></div>
+                    </div>
+                </div>
+                <div class="or-divider">or</div>
+                <div class="input-section">
+                    <label>Load from S3</label>
+                    <button class="s3-sidebar-btn" id="s3-btn" title="Load JSON from AWS S3">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Load from S3
+                    </button>
+                </div>
+            </div>
+            <div class="output-panel">
+                <div class="output-panel-header">
+                    <h4>Rendered JSON</h4>
+                    <button class="panel-toggle-btn hide-btn" id="hide-btn">Hide Input Panel</button>
+                    <button class="panel-toggle-btn expand-btn" id="expand-btn">Show Input Panel</button>
+                </div>
+                <!-- Search Bar -->
+                <div class="search-bar" id="search-bar">
+                    <div class="search-bar-row">
+                        <span class="search-label">Path:</span>
+                        <div class="path-selector" id="path-selector">
+                            <span class="path-separator">/</span>
+                            <div class="path-dropdown-wrapper" id="path-dropdown-0">
+                                <input type="text" class="path-dropdown-input" placeholder="Select..." autocomplete="off">
+                                <span class="path-dropdown-arrow">▼</span>
+                                <div class="path-dropdown-list"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="search-bar-row">
+                        <span class="search-label">Value:</span>
+                        <input type="text" class="search-value-input" id="search-value-input" placeholder="Enter search text...">
+                        <button class="search-btn" id="search-btn">Search</button>
+                    </div>
+                    <!-- Search Results -->
+                    <div class="search-results" id="search-results">
+                        <div class="search-results-header">
+                            <span class="search-results-count" id="search-results-count">0 results</span>
+                            <button class="search-results-close" id="search-results-close" title="Close results">&times;</button>
+                        </div>
+                        <div class="search-results-list" id="search-results-list"></div>
+                    </div>
+                </div>
+                <div class="json-output" id="json-output">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">{ }</div>
+                        <h4>No JSON loaded</h4>
+                        <p>Paste JSON text or open a file to view it here</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Format Display Modal -->
+    <div class="format-modal-overlay" id="format-modal">
+        <div class="format-modal">
+            <div class="format-modal-header">
+                <div class="format-modal-title">
+                    Formatted View
+                    <span class="format-modal-lang" id="format-modal-lang">Plain</span>
+                </div>
+                <div class="format-modal-actions">
+                    <button class="format-modal-btn" id="format-copy-btn">Copy</button>
+                    <button class="format-modal-btn" id="format-wrap-btn">Toggle Wrap</button>
+                    <button class="format-modal-close" id="format-modal-close">&times;</button>
+                </div>
+            </div>
+            <div class="format-modal-content" id="format-modal-content">
+                <pre id="format-modal-pre"></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- S3 Load Modal -->
+    <div class="s3-modal-overlay" id="s3-modal">
+        <div class="s3-modal">
+            <div class="s3-modal-header">
+                <h3>Load JSON from S3</h3>
+            </div>
+            <div class="s3-modal-body">
+                <div class="s3-error" id="s3-error"></div>
+                <div class="s3-loading" id="s3-loading">
+                    <div class="s3-loading-spinner"></div>
+                    <span>Loading file from S3...</span>
+                </div>
+                <div class="s3-form-group">
+                    <label for="s3-account">AWS Account</label>
+                    <select id="s3-account">
+                        <option value="">Select an account...</option>
+                    </select>
+                </div>
+                <div class="s3-form-group">
+                    <label for="s3-bucket">Bucket</label>
+                    <input type="text" id="s3-bucket" placeholder="my-bucket-name">
+                </div>
+                <div class="s3-form-group">
+                    <label for="s3-folder">Folder</label>
+                    <div class="s3-folder-input-group">
+                        <input type="text" id="s3-folder" placeholder="path/to/folder">
+                        <button class="s3-btn-list" id="s3-list-files" title="List JSON files">List Files</button>
+                    </div>
+                </div>
+                <div class="s3-form-group">
+                    <label for="s3-file">File</label>
+                    <select id="s3-file" disabled>
+                        <option value="">Enter folder and click "List Files"</option>
+                    </select>
+                </div>
+            </div>
+            <div class="s3-modal-footer">
+                <button class="s3-btn s3-btn-cancel" id="s3-cancel">Cancel</button>
+                <button class="s3-btn s3-btn-load" id="s3-load">Load</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schema Modal -->
+    <div class="schema-modal-overlay" id="schema-modal">
+        <div class="schema-modal">
+            <div class="schema-modal-header">
+                <div class="schema-modal-title">
+                    Schema: <span class="schema-name" id="schema-name">Schema</span>
+                </div>
+                <div class="schema-modal-controls">
+                    <div class="schema-depth-control">
+                        <label for="schema-depth-input">Depth:</label>
+                        <input type="number" id="schema-depth-input" min="1" max="10" value="1">
+                        <button class="schema-regenerate-btn" id="schema-regenerate-btn">Regenerate</button>
+                    </div>
+                    <button class="schema-modal-close" id="schema-modal-close">&times;</button>
+                </div>
+            </div>
+            <div class="schema-modal-tabs">
+                <button class="schema-tab active" id="schema-tab-zod">z.</button>
+                <button class="schema-tab" id="schema-tab-typescript">TypeScript</button>
+            </div>
+            <div class="schema-modal-body">
+                <div class="schema-content active" id="schema-content-zod">
+                    <pre id="schema-zod-pre"></pre>
+                </div>
+                <div class="schema-content" id="schema-content-typescript">
+                    <pre id="schema-ts-pre"></pre>
+                </div>
+            </div>
+            <div class="schema-modal-footer">
+                <button class="schema-copy-btn" id="schema-copy-btn">Copy</button>
+                <button class="schema-close-btn" id="schema-modal-close-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modular JavaScript imports - Order matters! -->
+    <!-- Config (must be first) -->
+    <script src="{{ url_for('static', filename='js/config/treeConfig.js') }}"></script>
+    
+    <!-- Core modules -->
+    <script src="{{ url_for('static', filename='js/core/state.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/core/utils.js') }}"></script>
+    
+    <!-- Tree modules -->
+    <script src="{{ url_for('static', filename='js/tree/treeUtils.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/tree/treeContextMenu.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/tree/treeChildren.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/tree/jsonTreeRenderer.js') }}"></script>
+    
+    <!-- Editor modules -->
+    <script src="{{ url_for('static', filename='js/editor/editorEntry.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/editor/editorUi.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/editor/editorUndo.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/editor/jsonEditor.js') }}"></script>
+    
+    <!-- Search modules -->
+    <script src="{{ url_for('static', filename='js/search/pathSelector.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/search/searchResults.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/search/search.js') }}"></script>
+    
+    <!-- Handler modules -->
+    <script src="{{ url_for('static', filename='js/handlers/sessionStorage.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/handlers/fileHandler.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/handlers/s3Handler.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/handlers/reloadHandler.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/handlers/navigation.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/handlers/formatModal.js') }}"></script>
+    
+    <!-- Schema modules -->
+    <script src="{{ url_for('static', filename='js/schema/schemaGenerator.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/schema/schemaFormatter.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/schema/schemaModal.js') }}"></script>
+    
+    <!-- Main entry point (must be last) -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
