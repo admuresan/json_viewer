@@ -11,6 +11,7 @@
         body {
             margin: 0;
             padding: 0;
+            padding-bottom: 60px; /* Space for feature request footer */
             background: #1e1e1e;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             height: 100vh;
@@ -21,7 +22,7 @@
         .json-viewer-page {
             display: flex;
             flex-direction: column;
-            height: 100vh;
+            height: calc(100vh - 60px); /* Account for footer */
             overflow: hidden;
         }
 
@@ -114,7 +115,67 @@
             color: #f48771;
             padding: 20px;
         }
+        
+        /* Feature Request Footer Styles */
+        .feature-request-footer {
+            position: relative;
+            background-color: rgba(30, 30, 30, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            z-index: 1000;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .feature-request-footer.fixed-bottom {
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            left: auto;
+            width: auto;
+            border-top: none;
+        }
+        .feature-request-btn {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.9);
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .feature-request-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2), 0 4px 8px rgba(0, 0, 0, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        .feature-request-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15), 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        @media (max-width: 768px) {
+            .feature-request-footer {
+                padding: 8px 15px;
+            }
+            .feature-request-btn {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+            }
+        }
     </style>
+    <script>
+        // Inject Feature Requestor URL for feature request button
+        window.FEATURE_REQUESTOR_URL = '{{ feature_requestor_url }}';
+    </script>
 </head>
 <body>
     <div class="json-viewer-page">
@@ -235,6 +296,70 @@
 
         // Load both on page load
         Promise.all([loadInquiryData(), loadTestSuiteData()]);
+    </script>
+    
+    <!-- Feature Request Footer -->
+    <footer class="feature-request-footer">
+        <button id="feature-request-btn" class="feature-request-btn" title="Request Features or Tips">
+            💡 Request Features/Tip
+        </button>
+    </footer>
+    <script>
+        // Feature Request button handler
+        (function() {
+            const btn = document.getElementById('feature-request-btn');
+            if (btn) {
+                btn.addEventListener('click', function() {
+                    // Get FeatureRequestor URL from injected variable or fallback
+                    const featureRequestorUrl = window.FEATURE_REQUESTOR_URL || 
+                        (window.location.origin.includes('localhost') 
+                            ? 'http://localhost:6003' 
+                            : 'http://blackgrid.ddns.net:6003');
+                    
+                    // Open feature requests page for json_viewer app
+                    const appName = 'json_viewer';
+                    const url = featureRequestorUrl + '/feature-requests?app=' + appName;
+                    window.open(url, '_blank');
+                });
+            }
+        })();
+        
+        // Position feature request button at bottom of window when window is larger than page
+        (function() {
+            const footer = document.querySelector('.feature-request-footer');
+            if (!footer) return;
+            
+            function updateButtonPosition() {
+                const windowHeight = window.innerHeight;
+                const documentHeight = Math.max(
+                    document.body.scrollHeight,
+                    document.body.offsetHeight,
+                    document.documentElement.clientHeight,
+                    document.documentElement.scrollHeight,
+                    document.documentElement.offsetHeight
+                );
+                
+                if (windowHeight > documentHeight) {
+                    footer.classList.add('fixed-bottom');
+                } else {
+                    footer.classList.remove('fixed-bottom');
+                }
+            }
+            
+            // Update on load and resize
+            updateButtonPosition();
+            window.addEventListener('resize', updateButtonPosition);
+            window.addEventListener('load', updateButtonPosition);
+            
+            // Also update when content changes (e.g., dynamic content loading)
+            const observer = new MutationObserver(updateButtonPosition);
+            observer.observe(document.body, {
+                childList: true,
+                subtree: true,
+                attributes: true,
+                attributeFilter: ['style', 'class']
+            });
+        })();
     </script>
 </body>
 </html>

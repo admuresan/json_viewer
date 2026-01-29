@@ -19,5 +19,5 @@ CREDENTIALS_FILE = os.path.join(CREDENTIALS_DIR, 'credentials.json')
 # Flask configuration
 FLASK_CONFIG = {
     'DEBUG': True,
-    'PORT': 5006,
+    'PORT': 6004,
 }

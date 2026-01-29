@@ -3,7 +3,7 @@
 """
 JSON Viewer Flask Application
 A standalone JSON viewer for rendering and exploring JSON data.
-Runs on port 5006.
+Runs on port 6004.
 
 This is the main entry point that registers all route blueprints.
 """
@@ -33,4 +33,4 @@ app.register_blueprint(search_api_bp, url_prefix='/api')
 
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5006)
+    app.run(debug=True, port=6004)

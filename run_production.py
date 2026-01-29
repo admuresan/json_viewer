@@ -1,0 +1,45 @@
+"""
+Production runner for JSON Viewer.
+Configured to run on localhost for AppManager proxy compatibility.
+"""
+
+import os
+import sys
+import json
+from pathlib import Path
+
+# Add the app directory to Python path
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from app import app
+
+def get_port():
+    """Get server port from environment variable or deploy_config.json."""
+    # Try environment variable first
+    port = os.environ.get('SERVER_PORT') or os.environ.get('PORT')
+    if port:
+        return int(port)
+    
+    # Try deploy_config.json
+    config_path = Path(__file__).parent / 'ssh' / 'deploy_config.json'
+    if config_path.exists():
+        try:
+            with open(config_path, 'r') as f:
+                config = json.load(f)
+                return config.get('server_port', 6004)
+        except (json.JSONDecodeError, IOError):
+            pass
+    
+    # Default port
+    return 6004
+
+if __name__ == '__main__':
+    # Production settings - port from environment variable or config
+    port = get_port()
+    
+    # Direct port access: bind publicly by default.
+    # Override with HOST env var if you need localhost-only binding.
+    host = os.environ.get('HOST', '0.0.0.0')
+    
+    print(f"Starting JSON Viewer on {host}:{port}...")
+    app.run(host=host, port=port, debug=False)
