@@ -28,7 +28,7 @@ async function performSearch() {
 	}
 
 	try {
-		const response = await fetch("/api/search", {
+		const response = await fetch((window.APP_BASE_PATH || '') + "/api/search", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({

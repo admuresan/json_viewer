@@ -8,6 +8,7 @@ Runs on port 6004.
 This is the main entry point that registers all route blueprints.
 """
 
+import os
 import logging
 from flask import Flask
 from flask_cors import CORS
@@ -18,6 +19,13 @@ logger = logging.getLogger(__name__)
 
 # Create Flask app
 app = Flask(__name__, static_folder='static', static_url_path='/static')
+
+from werkzeug.middleware.proxy_fix import ProxyFix
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_port=1, x_prefix=1)
+
+app.config['SESSION_COOKIE_NAME'] = os.environ.get('SESSION_COOKIE_NAME', 'json_viewer_session')
+app.config['SESSION_COOKIE_PATH'] = os.environ.get('APPLICATION_ROOT', '') or '/'
+
 CORS(app)  # Enable CORS for cross-origin requests from report_dashboard
 
 # Register blueprints
@@ -33,4 +41,6 @@ app.register_blueprint(search_api_bp, url_prefix='/api')
 
 
 if __name__ == '__main__':
-    app.run(debug=True, port=6004)
+    debug = os.environ.get('FLASK_ENV') != 'production'
+    host = '127.0.0.1' if debug else '0.0.0.0'
+    app.run(debug=debug, host=host, port=6004)

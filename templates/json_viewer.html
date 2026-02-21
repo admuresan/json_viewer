@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>window.APP_BASE_PATH = "{{ request.script_root or '' }}";</script>
     <title>JSON Viewer</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('pages.favicon') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/json_viewer.css') }}">
     <style>
         /* Page-specific overrides for standalone view */
@@ -242,7 +243,7 @@
 
             for (const filePath of possiblePaths) {
                 try {
-                    const response = await fetch('/api/read-file', {
+                    const response = await fetch((window.APP_BASE_PATH || '') + '/api/read-file', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ filePath })
@@ -339,10 +340,10 @@
                     document.documentElement.offsetHeight
                 );
                 
-                if (windowHeight > documentHeight) {
-                    footer.classList.add('fixed-bottom');
-                } else {
-                    footer.classList.remove('fixed-bottom');
+                const shouldBeFixed = windowHeight > documentHeight;
+                const isFixed = footer.classList.contains('fixed-bottom');
+                if (shouldBeFixed !== isFixed) {
+                    footer.classList.toggle('fixed-bottom', shouldBeFixed);
                 }
             }
             
@@ -351,8 +352,23 @@
             window.addEventListener('resize', updateButtonPosition);
             window.addEventListener('load', updateButtonPosition);
             
-            // Also update when content changes (e.g., dynamic content loading)
-            const observer = new MutationObserver(updateButtonPosition);
+            // Throttled update when content changes. Disconnect before modifying to avoid
+            // feedback loop (our class change would re-trigger the observer and freeze the page)
+            let rafId = null;
+            let observer = null;
+            const throttledUpdate = () => {
+                if (rafId) return;
+                rafId = requestAnimationFrame(() => {
+                    observer && observer.disconnect();
+                    updateButtonPosition();
+                    observer && observer.observe(document.body, {
+                        childList: true, subtree: true,
+                        attributes: true, attributeFilter: ['style', 'class']
+                    });
+                    rafId = null;
+                });
+            };
+            observer = new MutationObserver(throttledUpdate);
             observer.observe(document.body, {
                 childList: true,
                 subtree: true,

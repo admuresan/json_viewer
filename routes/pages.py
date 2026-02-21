@@ -31,8 +31,13 @@ def get_feature_requestor_url():
 
 @bp.route('/favicon.svg')
 def favicon():
-    """Serve the favicon."""
-    return send_from_directory(BASE_DIR, 'favicon.svg', mimetype='image/svg+xml')
+    """Serve logo from app root: logo.svg preferred, fallback to favicon.svg."""
+    for name in ('logo.svg', 'favicon.svg'):
+        path = os.path.join(BASE_DIR, name)
+        if os.path.isfile(path):
+            return send_from_directory(BASE_DIR, name, mimetype='image/svg+xml')
+    from flask import abort
+    abort(404)
 
 
 @bp.route('/')

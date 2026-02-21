@@ -72,7 +72,7 @@ function showS3Loading(show) {
 async function loadAwsAccounts() {
 	const els = getS3Elements();
 	try {
-		const response = await fetch("/api/aws-accounts");
+		const response = await fetch((window.APP_BASE_PATH || '') + "/api/aws-accounts");
 		const data = await response.json();
 
 		if (els.account) {
@@ -126,7 +126,7 @@ async function listS3Files() {
 	}
 
 	try {
-		const response = await fetch("/api/s3/list-files", {
+		const response = await fetch((window.APP_BASE_PATH || '') + "/api/s3/list-files", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({ account, bucket, folder }),
@@ -215,7 +215,7 @@ async function loadFromS3(parseAndRender) {
 	showS3Loading(true);
 
 	try {
-		const response = await fetch("/api/s3/download", {
+		const response = await fetch((window.APP_BASE_PATH || '') + "/api/s3/download", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({ account, bucket, key }),

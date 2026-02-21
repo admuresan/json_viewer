@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Background circle -->
+  <circle cx="32" cy="32" r="30" fill="#2d5a87"/>
+  
+  <!-- JSON curly braces -->
+  <text x="10" y="44" font-family="monospace" font-size="32" font-weight="bold" fill="#ffd700">{</text>
+  <text x="42" y="44" font-family="monospace" font-size="32" font-weight="bold" fill="#ffd700">}</text>
+  
+  <!-- Dots representing JSON content -->
+  <circle cx="28" cy="28" r="3" fill="#4ec9b0"/>
+  <circle cx="36" cy="28" r="3" fill="#ce9178"/>
+  <circle cx="32" cy="38" r="3" fill="#b5cea8"/>
+</svg>

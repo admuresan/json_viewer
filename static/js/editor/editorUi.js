@@ -415,7 +415,7 @@ async function saveChangesToDisk() {
  * Save via server API (for files loaded via URL param).
  */
 async function saveViaServerApi(jsonString) {
-	const response = await fetch("/api/write-file", {
+	const response = await fetch((window.APP_BASE_PATH || '') + "/api/write-file", {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({
@@ -480,7 +480,7 @@ async function saveToS3(jsonString) {
 		return;
 	}
 
-	const response = await fetch("/api/s3/upload", {
+	const response = await fetch((window.APP_BASE_PATH || '') + "/api/s3/upload", {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({

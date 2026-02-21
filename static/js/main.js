@@ -173,7 +173,7 @@ async function loadFromFilePath(filePath, title = null) {
 	showLoading("Loading file...", filePath);
 
 	try {
-		const response = await fetch("/api/read-file", {
+		const response = await fetch((window.APP_BASE_PATH || '') + "/api/read-file", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({ filePath }),

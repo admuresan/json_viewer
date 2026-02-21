@@ -29,7 +29,7 @@ async function reloadFromSource(parseAndRender) {
 		// Reload from S3
 		showLoading("Reloading from S3...");
 		try {
-			const response = await fetch("/api/s3/download", {
+			const response = await fetch((window.APP_BASE_PATH || '') + "/api/s3/download", {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
